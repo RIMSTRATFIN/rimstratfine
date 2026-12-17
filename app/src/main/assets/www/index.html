@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14213d">
+<title>FINANCE PILOT</title>
+<style>
+  :root { --encre:#14213d; --encre2:#3d4a63; --gris:#6b7280; --trait:#e3e6ec; --fond:#f5f6f8; --marque:#0f6e6e;
+    --marque-pale:#e4f2f1; --alerte:#b42318; --alerte-pale:#fdecea; --attention:#9a6700; --attention-pale:#fff4dc; }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: system-ui, -apple-system, Roboto, "Segoe UI", sans-serif; color: var(--encre);
+    background: var(--fond); font-size: 16px; line-height: 1.45; padding-bottom: 72px; }
+  header { background: var(--encre); color: #fff; padding: 14px 18px calc(14px); position: sticky; top: 0; z-index: 5; }
+  header b { letter-spacing: .06em; } header span { color: #5fd0c3; }
+  main { padding: 14px; max-width: 640px; margin: 0 auto; }
+  h1 { font-size: 1.3rem; margin: 4px 0 2px; } .sous { color: var(--gris); font-size: .9rem; margin: 0 0 14px; }
+  .carte { background: #fff; border: 1px solid var(--trait); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  label { display: block; font-size: .8rem; font-weight: 600; color: var(--encre2); margin: 0 0 4px; }
+  input, select { width: 100%; font: inherit; padding: 11px 12px; border: 1px solid #cfd5df; border-radius: 9px; background: #fff;
+    color: var(--encre); }
+  input:focus, select:focus { outline: 2px solid var(--marque-pale); border-color: var(--marque); }
+  .g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .champ { margin-bottom: 10px; }
+  button, .bouton { width: 100%; background: var(--marque); color: #fff; border: 0; border-radius: 10px; padding: 14px;
+    font: inherit; font-weight: 650; display: block; text-align: center; text-decoration: none; }
+  button.second { background: #fff; color: var(--encre); border: 1px solid #cfd5df; }
+  details summary { font-weight: 600; padding: 6px 0; } details { margin-bottom: 10px; }
+  .kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 12px; }
+  .kpi { background: #fff; border: 1px solid var(--trait); border-radius: 12px; padding: 12px; }
+  .kpi .lib { font-size: .72rem; color: var(--gris); text-transform: uppercase; letter-spacing: .04em; }
+  .kpi .val { font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; margin-top: 2px; }
+  .kpi.large { grid-column: 1 / -1; } .kpi.accent { border-top: 3px solid var(--marque); }
+  .rail { position: relative; height: 10px; background: #eef0f3; border-radius: 6px; margin-top: 8px; }
+  .rempli { position: absolute; inset: 0 auto 0 0; border-radius: 6px; background: var(--marque); }
+  .rempli.depasse { background: var(--alerte); }
+  .plafond { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--encre); }
+  .leg { display: flex; justify-content: space-between; font-size: .72rem; color: var(--gris); margin-top: 3px; }
+  .pastille { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: .75rem; font-weight: 650;
+    background: var(--attention-pale); color: var(--attention); }
+  .note { font-size: .85rem; background: var(--attention-pale); border-left: 4px solid var(--attention); padding: 10px 12px;
+    border-radius: 0 8px 8px 0; margin-bottom: 12px; }
+  .erreur { background: var(--alerte-pale); color: var(--alerte); padding: 10px 12px; border-radius: 8px; margin-bottom: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: .82rem; font-variant-numeric: tabular-nums; }
+  th { text-align: right; font-size: .7rem; color: var(--encre2); text-transform: uppercase; padding: 6px 4px;
+    border-bottom: 2px solid var(--trait); position: sticky; top: 0; background: #fafbfc; }
+  td { text-align: right; padding: 6px 4px; border-bottom: 1px solid var(--trait); white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  .defile { max-height: 380px; overflow: auto; }
+  nav.onglets { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid var(--trait);
+    display: grid; grid-template-columns: repeat(3, 1fr); padding-bottom: env(safe-area-inset-bottom); z-index: 6; }
+  nav.onglets a { text-align: center; padding: 10px 4px 12px; font-size: .78rem; color: var(--gris); text-decoration: none; }
+  nav.onglets a.actif { color: var(--marque); font-weight: 700; }
+  nav.onglets a i { display: block; font-style: normal; font-size: 1.25rem; line-height: 1.3; }
+  .page { display: none; } .page.visible { display: block; }
+  .muet { color: var(--gris); font-size: .85rem; }
+  .etat { font-size: .85rem; margin-top: 8px; }
+</style>
+</head>
+<body>
+<header><b>FINANCE <span>PILOT</span></b></header>
+
+<main>
+<!-- ================================================================ simulateur -->
+<section class="page visible" id="p-simulateur">
+  <h1>Simulateur de crédit</h1>
+  <p class="sous">Fonctionne sans connexion Internet.</p>
+  <form id="form" class="carte" novalidate>
+    <div class="champ"><label for="montant">Montant (FCFA)</label><input id="montant" inputmode="numeric" value="10 000 000"></div>
+    <div class="g2">
+      <div class="champ"><label for="taux">Taux nominal (%/an)</label><input id="taux" inputmode="decimal" value="12"></div>
+      <div class="champ"><label for="duree">Durée (échéances)</label><input id="duree" inputmode="numeric" value="24"></div>
+      <div class="champ"><label for="frais">Frais (FCFA)</label><input id="frais" inputmode="numeric" value="100 000"></div>
+      <div class="champ"><label for="assurance">Assurance (%/an)</label><input id="assurance" inputmode="decimal" value="1,8"></div>
+      <div class="champ"><label for="date">Déblocage</label><input id="date" type="date"></div>
+      <div class="champ"><label for="preteur">Prêteur</label><select id="preteur">
+        <option value="banque">Banque</option><option value="etablissement_financier">Établissement financier</option>
+        <option value="sfd">SFD / microfinance</option></select></div>
+    </div>
+    <details><summary>Options avancées</summary>
+      <div class="g2">
+        <div class="champ"><label for="amort">Amortissement</label><select id="amort">
+          <option value="annuite_constante">Échéance constante</option><option value="capital_constant">Capital constant</option>
+          <option value="in_fine">In fine</option></select></div>
+        <div class="champ"><label for="freq">Périodicité</label><select id="freq">
+          <option value="12">Mensuelle</option><option value="4">Trimestrielle</option><option value="2">Semestrielle</option>
+          <option value="1">Annuelle</option></select></div>
+        <div class="champ"><label for="differe">Différé</label><select id="differe">
+          <option value="aucun">Aucun</option><option value="partiel">Partiel</option><option value="total">Total</option></select></div>
+        <div class="champ"><label for="nd">Durée du différé</label><input id="nd" inputmode="numeric" value="0"></div>
+        <div class="champ"><label for="assiette">Assiette assurance</label><select id="assiette">
+          <option value="capital_initial">Capital initial</option><option value="capital_restant_du">Capital restant dû</option></select></div>
+        <div class="champ"><label for="methode">Annualisation</label><select id="methode">
+          <option value="actuarielle">Actuarielle</option><option value="proportionnelle">Proportionnelle</option></select></div>
+      </div>
+    </details>
+    <button type="submit">Calculer</button>
+  </form>
+  <div id="resultat"></div>
+</section>
+
+<!-- ================================================================ espace pro -->
+<section class="page" id="p-pro">
+  <h1>Espace professionnel</h1>
+  <p class="sous">Clients, dossiers, approbations, paiements et audit, sur le serveur de votre établissement.</p>
+  <div class="carte">
+    <div class="champ"><label for="serveur">Adresse du serveur</label>
+      <input id="serveur" inputmode="url" placeholder="http://192.168.1.20:8000" autocapitalize="off" autocorrect="off" spellcheck="false"></div>
+    <button id="ouvrir">Ouvrir l'espace professionnel</button>
+    <div id="etat" class="etat muet"></div>
+  </div>
+  <div class="carte muet">
+    <b style="color:var(--encre)">Sur le même réseau Wi-Fi que l'ordinateur serveur</b><br>
+    1. Sur l'ordinateur, lancez le serveur avec <code>--host 0.0.0.0</code>.<br>
+    2. Saisissez ici l'adresse de l'ordinateur sur le réseau, par exemple <code>http://192.168.1.20:8000</code>.<br>
+    En production, utilisez une adresse en <code>https://</code>.
+  </div>
+</section>
+
+<!-- ================================================================ à propos -->
+<section class="page" id="p-infos">
+  <h1>À propos</h1>
+  <div class="carte">
+    <p><b>Moteur de calcul</b> <span id="version"></span>, identique au moteur du serveur : mêmes échéances au franc près,
+      vérifié sur 2 000 cas.</p>
+    <p><b>Résultats indicatifs.</b> Les taux effectifs ne sont pas des TEG réglementaires tant que la méthode n'est pas
+      validée par un juriste. Les plafonds d'usure ne sont pas encore validés : le simulateur donne une indication,
+      jamais une conclusion.</p>
+    <p class="muet">Plafonds en mémoire : Décision n°19 du 29/12/2025/CM/UMOA — 14 % pour les banques, 24 % pour les autres
+      établissements, à partir du 1er juin 2026 ; anciens plafonds (15 % et 24 %) jusqu'au 31 mai 2026.</p>
+    <p class="muet">Hors ligne : périodes régulières au taux périodique (taux ÷ périodicité). Les conventions en jours
+      réels, les déblocages multiples et les premières échéances décalées sont calculés par le serveur.</p>
+  </div>
+</section>
+</main>
+
+<nav class="onglets">
+  <a href="#simulateur" data-p="simulateur" class="actif"><i>▦</i>Simulateur</a>
+  <a href="#pro" data-p="pro"><i>◉</i>Espace pro</a>
+  <a href="#infos" data-p="infos"><i>ⓘ</i>À propos</a>
+</nav>
+
+<script src="moteur.js"></script>
+<script>
+(function () {
+  "use strict";
+  const M = window.FPMoteur, $ = id => document.getElementById(id);
+  const nf = new Intl.NumberFormat("fr-FR", { maximumFractionDigits: 0 });
+  const fcfa = d => nf.format(M.versNombre(M.arrondiUnite(d))) + " FCFA";
+  const nb = d => nf.format(M.versNombre(d));
+  const pct = (d, n = 2) => M.texte(M.arrondir(d * 100n, n), n).replace(".", ",") + " %";
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+  const stock = {
+    get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } },
+    set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) { /* stockage indisponible */ } },
+  };
+  $("version").textContent = M.VERSION;
+  $("date").value = new Date().toISOString().slice(0, 10);
+
+  // ------------------------------------------------------------ onglets
+  function afficher(p) {
+    document.querySelectorAll(".page").forEach(s => s.classList.toggle("visible", s.id === "p-" + p));
+    document.querySelectorAll("nav.onglets a").forEach(a => a.classList.toggle("actif", a.dataset.p === p));
+    window.scrollTo(0, 0);
+  }
+  document.querySelectorAll("nav.onglets a").forEach(a => a.addEventListener("click", e => {
+    e.preventDefault(); afficher(a.dataset.p); history.replaceState(null, "", "#" + a.dataset.p);
+  }));
+  if (location.hash) afficher(location.hash.slice(1));
+
+  // ------------------------------------------------------------ simulateur
+  const pourcent = v => { const d = M.dec(String(v).replace("%", "")); return M.texte(d / 100n); };
+  function lire() {
+    return {
+      montant: $("montant").value, taux: pourcent($("taux").value), duree: Number($("duree").value),
+      frais: $("frais").value || "0", tauxAssurance: pourcent($("assurance").value || "0"), dateDeblocage: $("date").value,
+      typeEtablissement: $("preteur").value, amortissement: $("amort").value, frequence: Number($("freq").value),
+      differe: $("differe").value, dureeDiffere: Number($("nd").value || 0), assiette: $("assiette").value,
+      methode: $("methode").value,
+    };
+  }
+  function jauge(t, u) {
+    if (!u.seuil) return `<div class="muet" style="margin-top:6px">${esc(u.indication)}</div>`;
+    const v = M.versNombre(t), s = M.versNombre(u.seuil), e = Math.max(s * 1.4, v * 1.1);
+    return `<div class="rail"><div class="rempli ${v > s ? "depasse" : ""}" style="width:${(v / e * 100).toFixed(1)}%"></div>
+      <div class="plafond" style="left:${(s / e * 100).toFixed(1)}%"></div></div>
+      <div class="leg"><span>0 %</span><span>plafond ${pct(u.seuil, 0)}</span></div>
+      <div style="margin-top:8px"><span class="pastille">Non vérifié</span> <span class="muet">${esc(u.indication)}</span></div>`;
+  }
+  function calculer(e) {
+    if (e) e.preventDefault();
+    const out = $("resultat");
+    let r, p;
+    try { p = lire(); r = M.simuler(p); } catch (err) { out.innerHTML = `<div class="erreur">${esc(err.message)}</div>`; return; }
+    const ech = r.echeancier;
+    out.innerHTML = `
+      <div class="kpis">
+        <div class="kpi accent large"><div class="lib">Échéance hors assurance</div><div class="val">${fcfa(ech.echeanceReguliere)}</div>
+          <div class="muet">+ assurance ${fcfa(ech.assuranceParEcheance)} par échéance</div></div>
+        <div class="kpi"><div class="lib">Intérêts</div><div class="val">${fcfa(ech.totalInterets)}</div></div>
+        <div class="kpi"><div class="lib">Coût total</div><div class="val">${fcfa(ech.coutTotal)}</div></div>
+        <div class="kpi large"><div class="lib">Taux effectif hors assurance</div><div class="val">${pct(r.tauxHors.valeur)} <span class="muet">indicatif</span></div>${jauge(r.tauxHors.valeur, r.usureHors)}</div>
+        <div class="kpi large"><div class="lib">Taux effectif assurance comprise</div><div class="val">${pct(r.tauxAvec.valeur)} <span class="muet">indicatif</span></div>${jauge(r.tauxAvec.valeur, r.usureAvec)}</div>
+      </div>
+      <div class="note">Annualisation ${esc(p.methode)}, date de référence ${p.dateDeblocage.split("-").reverse().join("/")}.
+        Plafond non validé par un juriste : indication, pas une conclusion.</div>
+      <div class="carte"><b>Échéancier</b> <span class="muet">(${ech.lignes.length} échéances${ech.ecartDerniere !== 0n ?
+        `, dernière ajustée de ${nb(ech.ecartDerniere)} FCFA par les arrondis` : ""})</span>
+        <div class="defile" style="margin-top:8px"><table><thead><tr><th>N°</th><th>Date</th><th>Intérêts</th><th>Capital</th><th>Échéance</th><th>Restant</th></tr></thead><tbody>
+        ${ech.lignes.map(l => `<tr><td>${l.numero}</td><td>${l.date.slice(8)}/${l.date.slice(5, 7)}/${l.date.slice(2, 4)}</td><td>${nb(l.interets)}</td>
+          <td>${nb(l.capital)}</td><td><b>${nb(l.echeance)}</b></td><td>${nb(l.restantDu)}</td></tr>`).join("")}
+        </tbody></table></div></div>`;
+    stock.set("fp.derniers", JSON.stringify(["montant", "taux", "duree", "frais", "assurance", "preteur"].map(k => [k, $(k).value])));
+    out.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  try { (JSON.parse(stock.get("fp.derniers")) || []).forEach(([k, v]) => { if ($(k)) $(k).value = v; }); } catch (e) { /* rien */ }
+  $("form").addEventListener("submit", calculer);
+
+  // ------------------------------------------------------------ espace pro
+  $("serveur").value = stock.get("fp.serveur") || "";
+  $("ouvrir").addEventListener("click", async () => {
+    let url = $("serveur").value.trim().replace(/\/+$/, "");
+    if (!url) { $("etat").textContent = "Saisissez l'adresse du serveur."; return; }
+    if (!/^https?:\/\//.test(url)) url = "http://" + url;
+    $("serveur").value = url; stock.set("fp.serveur", url);
+    $("etat").textContent = "Connexion au serveur…";
+    try {
+      const c = new AbortController(); const t = setTimeout(() => c.abort(), 6000);
+      const r = await fetch(url + "/api/v1/sante", { signal: c.signal, cache: "no-store" });
+      clearTimeout(t);
+      const j = await r.json();
+      if (j.etat !== "ok") throw new Error(j.etat || "réponse inattendue");
+      window.location.href = url + "/connexion";
+    } catch (err) {
+      $("etat").innerHTML = `<span style="color:var(--alerte)">Serveur injoignable.</span> Vérifiez l'adresse, que le téléphone
+        est sur le même réseau et que le serveur écoute sur 0.0.0.0.`;
+    }
+  });
+})();
+</script>
+</body>
+</html>

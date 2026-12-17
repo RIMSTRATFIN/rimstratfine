@@ -1,0 +1,27 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'bf.financepilot'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'bf.financepilot'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '3.1.0'
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
